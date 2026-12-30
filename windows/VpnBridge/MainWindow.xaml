@@ -1,0 +1,22 @@
+<Window x:Class="VpnBridge.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="VPN Hotspot Bridge" Height="390" Width="560"
+ WindowStartupLocation="CenterScreen">
+ <Grid Margin="24">
+  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+  <TextBlock Text="VPN Hotspot Bridge" FontSize="26" FontWeight="SemiBold"/>
+  <StackPanel Grid.Row="1" Margin="0,22,0,0">
+   <TextBlock Text="Android hotspot gateway IP"/>
+   <TextBox x:Name="GatewayBox" Text="192.168.43.1" Height="30" Margin="0,6,0,12"/>
+   <TextBlock Text="SOCKS5 username"/>
+   <TextBox x:Name="UserBox" Text="bridge" Height="30" Margin="0,6,0,12"/>
+   <TextBlock Text="SOCKS5 password"/>
+   <PasswordBox x:Name="PasswordBox" Height="30" Margin="0,6,0,12"/>
+  </StackPanel>
+  <StackPanel Grid.Row="2" Orientation="Horizontal">
+   <Button Content="Generate config" Padding="14,8" Margin="0,0,10,0" Click="Generate_Click"/>
+   <Button Content="Start sing-box" Padding="14,8" Click="Start_Click"/>
+  </StackPanel>
+  <TextBox x:Name="LogBox" Grid.Row="3" Margin="0,16,0,0" IsReadOnly="True" TextWrapping="Wrap"
+   VerticalScrollBarVisibility="Auto" AcceptsReturn="True" Text="Ready. Run as Administrator; add sing-box.exe to Runtime."/>
+ </Grid>
+</Window>
