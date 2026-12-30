@@ -23,14 +23,33 @@ jobs:
         with:
           dotnet-version: "8.0.x"
 
+      - name: Download official sing-box runtime
+        shell: pwsh
+        run: |
+          $version = "1.14.12"
+          $archive = "sing-box-$version-windows-amd64.zip"
+          $url = "https://github.com/SagerNet/sing-box/releases/download/v$version/$archive"
+          Invoke-WebRequest -Uri $url -OutFile $archive
+          Expand-Archive -Path $archive -DestinationPath "singbox-release" -Force
+          $exe = Get-ChildItem "singbox-release" -Filter "sing-box.exe" -Recurse | Select-Object -First 1
+          if (-not $exe) { throw "sing-box.exe was not found in the official release archive." }
+          New-Item -ItemType Directory -Force "windows/VpnBridge/Runtime" | Out-Null
+          Copy-Item $exe.FullName "windows/VpnBridge/Runtime/sing-box.exe" -Force
+          $wintun = Get-ChildItem "singbox-release" -Filter "wintun.dll" -Recurse | Select-Object -First 1
+          if ($wintun) { Copy-Item $wintun.FullName "windows/VpnBridge/Runtime/wintun.dll" -Force }
+
       - name: Publish self-contained Windows x64 app
         run: dotnet publish windows/VpnBridge/VpnBridge.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o artifacts/windows
 
-      - name: Include runtime instructions
+      - name: Bundle sing-box runtime
         shell: pwsh
         run: |
-          New-Item -ItemType Directory -Force artifacts/windows/Runtime | Out-Null
-          Copy-Item windows/VpnBridge/Runtime/README.txt artifacts/windows/Runtime/README.txt
+          New-Item -ItemType Directory -Force "artifacts/windows/Runtime" | Out-Null
+          Copy-Item "windows/VpnBridge/Runtime/sing-box.exe" "artifacts/windows/Runtime/sing-box.exe" -Force
+          if (Test-Path "windows/VpnBridge/Runtime/wintun.dll") {
+            Copy-Item "windows/VpnBridge/Runtime/wintun.dll" "artifacts/windows/Runtime/wintun.dll" -Force
+          }
+          Copy-Item "windows/VpnBridge/Runtime/README.txt" "artifacts/windows/Runtime/README.txt" -Force
 
       - name: Upload Windows app
         uses: actions/upload-artifact@v4
